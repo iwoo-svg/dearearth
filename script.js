@@ -1,5 +1,6 @@
 // ---------- 1. 질문 목록 ----------
-// 30분마다 다음 질문으로 넘어가요. (지금은 6개만, 나중에 48개까지 채우기)
+// 하루 24시간을 30분씩 나눠서 48개의 질문을 보여줘요.
+// (지금은 6개만 있어서 반복돼요. 나중에 48개까지 채우기)
 
 const questions = [
   "What have we taken for granted?",
@@ -10,42 +11,97 @@ const questions = [
   "What is the last thing you want to say?"
 ];
 
-// 지금 몇 번째 질문인지: 현재 시간을 30분 단위로 나눈 값
-const thirtyMinutes = 30 * 60 * 1000;
-const questionIndex = Math.floor(Date.now() / thirtyMinutes) % questions.length;
-const questionNumber = String(questionIndex + 1).padStart(3, "0");
-
-
-// 하루(24시간)가 지날수록 문이 닫히게: 1 = 열림, 0 = 닫힘
-const now = new Date();
-const minutesToday = now.getHours() * 60 + now.getMinutes();
-const open = 1 - minutesToday / 1440;
-document.documentElement.style.setProperty("--open", open);
-
 
 // ---------- 2. HTML 요소 가져오기 ----------
 
 const questionText = document.querySelector("#question-text");
 const questionLabel = document.querySelector("#question-label");
 const questionNumberText = document.querySelector("#question-number");
-const statusText = document.querySelector("#status");
+const stageText = document.querySelector("#stage");
+const sealedText = document.querySelector("#sealed");
+const archiveStatus = document.querySelector("#archive-status");
+const timerText = document.querySelector("#timer");
+const countdownText = document.querySelector("#countdown");
+const dayClock = document.querySelector("#day-clock");
+const dayBar = document.querySelector("#day-bar");
+const todayText = document.querySelector("#today");
+const statusDot = document.querySelector("#status-dot");
+
 const form = document.querySelector("#answer-form");
 const input = document.querySelector("#answer-input");
-const charCount = document.querySelector("#char-count");
 const responseList = document.querySelector("#response-list");
 const responseCount = document.querySelector("#response-count");
 
-questionText.textContent = questions[questionIndex];
+
+// ---------- 3. 지금 시간으로 화면 정하기 ----------
+
+const now = new Date();
+const minutesToday = now.getHours() * 60 + now.getMinutes();
+
+// 몇 번째 질문인지 (0 ~ 47)
+const questionIndex = Math.floor(minutesToday / 30);
+const questionNumber = String(questionIndex + 1).padStart(3, "0");
+
+questionText.textContent = questions[questionIndex % questions.length];
 questionLabel.textContent = questionNumber;
 questionNumberText.textContent = questionNumber;
 
+// 하루가 얼마나 지났는지 (0 ~ 1)
+const progress = minutesToday / 1440;
 
-// ---------- 3. 익명 게스트 번호 ----------
+// 1단계 ~ 6단계 (4시간마다 한 단계)
+const stage = Math.floor(progress * 6) + 1;
+stageText.textContent = String(stage).padStart(2, "0");
+
+// 봉인된 정도 %
+sealedText.textContent = String(Math.floor(progress * 100)).padStart(2, "0");
+
+if (stage > 1) {
+  archiveStatus.textContent = "Sealing";
+}
+
+// 문이 열린 정도: 하루가 지날수록 닫혀요
+document.documentElement.style.setProperty("--open", 1 - progress);
+
+// 오늘 날짜
+todayText.textContent = now.getFullYear() + "." + (now.getMonth() + 1) + "." + now.getDate() + " EST";
+
+
+// ---------- 4. 질문 마감까지 남은 시간 (1초마다 업데이트) ----------
+
+function updateTimer() {
+  const time = new Date();
+  const minutesLeft = 29 - (time.getMinutes() % 30);
+  const secondsLeft = 59 - time.getSeconds();
+
+  const mm = String(minutesLeft).padStart(2, "0");
+  const ss = String(secondsLeft).padStart(2, "0");
+
+  timerText.textContent = mm + "." + ss;
+  countdownText.textContent = "T-" + mm + ":" + ss;
+
+  // 오늘 자정까지 남은 시간 (24시간에서 줄어들어요)
+  const secondsToday = time.getHours() * 3600 + time.getMinutes() * 60 + time.getSeconds();
+  const dayLeft = 86400 - secondsToday;
+
+  const h = String(Math.floor(dayLeft / 3600)).padStart(2, "0");
+  const m = String(Math.floor((dayLeft % 3600) / 60)).padStart(2, "0");
+  const s = String(dayLeft % 60).padStart(2, "0");
+
+  dayClock.textContent = h + ":" + m + ":" + s;
+  dayBar.style.width = (dayLeft / 86400) * 100 + "%";
+}
+
+updateTimer();
+setInterval(updateTimer, 1000);
+
+
+// ---------- 5. 익명 게스트 번호 ----------
 
 const guestNumber = String(Math.floor(Math.random() * 10000)).padStart(4, "0");
 
 
-// ---------- 4. 서버와 WebSocket 연결 ----------
+// ---------- 6. 서버와 WebSocket 연결 ----------
 
 let address = "ws://" + location.host;
 if (location.protocol === "https:") {
@@ -53,13 +109,14 @@ if (location.protocol === "https:") {
 }
 
 const socket = new WebSocket(address);
+let total = 0;
 
 socket.addEventListener("open", function () {
-  statusText.textContent = "Live";
+  statusDot.classList.add("is-live");
 });
 
 socket.addEventListener("close", function () {
-  statusText.textContent = "Disconnected";
+  statusDot.classList.remove("is-live");
 });
 
 // 서버에서 메시지가 오면 실행
@@ -80,7 +137,7 @@ socket.addEventListener("message", function (event) {
 });
 
 
-// ---------- 5. 답변 보내기 ----------
+// ---------- 7. 답변 보내기 ----------
 
 form.addEventListener("submit", function (event) {
   event.preventDefault();
@@ -97,18 +154,11 @@ form.addEventListener("submit", function (event) {
   };
 
   socket.send(JSON.stringify(answer));
-
   input.value = "";
-  charCount.textContent = "0 / 280";
-});
-
-// 글자 수 세기
-input.addEventListener("input", function () {
-  charCount.textContent = input.value.length + " / 280";
 });
 
 
-// ---------- 6. 화면에 답변 카드 추가 ----------
+// ---------- 8. 화면에 답변 카드 추가 ----------
 
 function addResponse(answer) {
   // 지금 질문에 대한 답변만 보여주기
@@ -123,7 +173,7 @@ function addResponse(answer) {
   meta.classList.add("response__meta");
 
   const guest = document.createElement("span");
-  guest.textContent = "Guest " + answer.guest;
+  guest.textContent = "guest " + answer.guest;
 
   const time = document.createElement("span");
   time.textContent = formatTime(answer.time);
@@ -140,7 +190,13 @@ function addResponse(answer) {
   // 최신 답변이 맨 위로
   responseList.prepend(item);
 
-  responseCount.textContent = responseList.children.length;
+  // 카드는 5개까지만 보여주기
+  while (responseList.children.length > 5) {
+    responseList.lastElementChild.remove();
+  }
+
+  total = total + 1;
+  responseCount.textContent = total.toLocaleString();
 }
 
 function formatTime(time) {

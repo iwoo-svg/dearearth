@@ -3,7 +3,7 @@
 :root {
   --white: #f2f2f0;
   --dim: rgba(242, 242, 240, 0.5);
-  --line: rgba(242, 242, 240, 0.15);
+  --faint: rgba(242, 242, 240, 0.3);
   --bg: #050505;
 
   /* 문이 열린 정도: 1 = 활짝 열림, 0 = 닫힘 (script.js가 바꿔줌) */
@@ -17,27 +17,27 @@
 }
 
 body {
-  min-height: 100vh;
-  padding: 40px 48px;
+  width: 100vw;
+  height: 100vh;
+  overflow: hidden;
   background-color: var(--bg);
   color: var(--white);
-  font-family: "neue-haas-grotesk-text", sans-serif;
+  font-family: "neue-haas-grotesk-display", sans-serif;
+  font-weight: 200;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* 작은 라벨 */
+.mono {
+  font-family: "neue-haas-grotesk-display", sans-serif;
   font-weight: 400;
-  font-size: 14px;
-  line-height: 1.4;
-  display: flex;
-  flex-direction: column;
-  overflow-x: hidden;
-}
-
-.label {
-  font-size: 11px;
-  color: var(--dim);
-  margin-bottom: 8px;
+  font-size: 0.7vw;
+  letter-spacing: 0.01em;
 }
 
 
-/* ---------- background scene (door of light) ---------- */
+/* ---------- background: door of light ---------- */
 
 .scene {
   position: fixed;
@@ -45,81 +45,185 @@ body {
   left: 0;
   width: 100vw;
   height: 100vh;
-  z-index: -2;
-  pointer-events: none;
-  filter: blur(10px);
+  z-index: -3;
+  filter: blur(4px);
+  /* 카메라 노출을 올렸다 내렸다 하는 것처럼 */
+  animation: exposure 10s ease-in-out infinite;
 }
 
-/* 문 뒤에서 퍼지는 큰 빛 */
+@keyframes exposure {
+  0%   { filter: blur(4px) brightness(1); }
+  18%  { filter: blur(4px) brightness(1.2); }
+  26%  { filter: blur(4px) brightness(1.07); }
+  34%  { filter: blur(4px) brightness(1.28); }
+  50%  { filter: blur(4px) brightness(0.96); }
+  68%  { filter: blur(4px) brightness(1.15); }
+  76%  { filter: blur(4px) brightness(1.03); }
+  100% { filter: blur(4px) brightness(1); }
+}
+
+
 .scene__bloom {
   position: absolute;
-  top: 50%;
+  top: 55%;
   left: 50%;
-  width: calc(40vw + 50vw * var(--open));
-  height: 110vh;
+  width: 90vw;
+  height: 120vh;
   transform: translate(-50%, -50%);
-  background: radial-gradient(ellipse, rgba(255, 255, 255, 0.28), rgba(255, 255, 255, 0) 65%);
+  background: radial-gradient(ellipse, rgba(255, 255, 255, 0.32), rgba(255, 255, 255, 0) 60%);
   filter: blur(60px);
   opacity: calc(0.3 + 0.7 * var(--open));
+  animation: glow 6s ease-in-out infinite;
 }
 
-/* 천장, 바닥으로 퍼지는 빛줄기 */
-.scene__wedge {
-  position: absolute;
-  left: 50%;
-  width: calc(20vw + 70vw * var(--open));
-  transform: translateX(-50%);
-  filter: blur(40px);
-  opacity: calc(0.15 + 0.6 * var(--open));
-}
-
+/* 천장 빛 */
 .scene__wedge--top {
+  position: absolute;
   top: 0;
-  height: 22vh;
-  background: linear-gradient(to top, rgba(255, 255, 255, 0.8), rgba(255, 255, 255, 0));
-  clip-path: polygon(0 0, 100% 0, 55% 100%, 45% 100%);
+  left: 50%;
+  width: 56vw;
+  height: 33vh;
+  transform: translateX(-50%);
+  background: linear-gradient(to top, rgba(255, 255, 255, 0.75), rgba(255, 255, 255, 0.1));
+  clip-path: polygon(0 0, 100% 0, 61% 100%, 39% 100%);
+  filter: blur(18px);
+  opacity: calc(0.2 + 0.8 * var(--open));
 }
 
+/* 바닥 빛 */
 .scene__wedge--bottom {
-  bottom: 0;
-  height: 30vh;
-  background: linear-gradient(to bottom, rgba(255, 255, 255, 0.9), rgba(255, 255, 255, 0));
-  clip-path: polygon(45% 0, 55% 0, 100% 100%, 0 100%);
+  position: absolute;
+  top: 79.5vh;
+  left: 50%;
+  width: 84vw;
+  height: 21vh;
+  transform: translateX(-50%);
+  background: linear-gradient(to bottom, rgba(255, 255, 255, 0.8), rgba(255, 255, 255, 0.15));
+  clip-path: polygon(42.5% 0, 57.5% 0, 100% 100%, 0 100%);
+  filter: blur(30px);
+  opacity: calc(0.2 + 0.8 * var(--open));
 }
 
-/* 문짝 두 개: 바깥쪽이 더 크게 보이는 사다리꼴 */
+/* 문짝 두 개: 안쪽은 짧고 바깥쪽은 길어서 원근감이 생겨요 */
 .scene__panel {
   position: absolute;
-  top: 12vh;
+  top: 18vh;
   height: 76vh;
-  width: calc(4vw + 20vw * var(--open));
-  filter: blur(3px);
+  width: calc(4vw + 16vw * var(--open));
 }
 
 .scene__panel--left {
-  right: calc(50% + 6vw * var(--open));
-  background: linear-gradient(to left, #3a3a3a, #060606);
-  clip-path: polygon(0 0, 100% 16%, 100% 84%, 0 100%);
+  right: calc(50% + 6.25vw * var(--open));
+  background: linear-gradient(to left, #262626, #070707);
+  clip-path: polygon(0 0, 100% 19%, 100% 81%, 0 100%);
 }
 
 .scene__panel--right {
-  left: calc(50% + 6vw * var(--open));
-  background: linear-gradient(to right, #3a3a3a, #060606);
-  clip-path: polygon(0 16%, 100% 0, 100% 100%, 0 84%);
+  left: calc(50% + 6.25vw * var(--open));
+  background: linear-gradient(to right, #262626, #070707);
+  clip-path: polygon(0 19%, 100% 0, 100% 100%, 0 81%);
 }
 
 /* 가운데 빛기둥 */
 .scene__slit {
   position: absolute;
-  top: calc(12vh + 76vh * 0.16);
+  top: 32.5vh;
   left: 50%;
-  width: calc(2px + 12vw * var(--open));
-  height: calc(76vh * 0.68);
+  width: calc(2px + 12.5vw * var(--open));
+  height: 47.5vh;
   transform: translateX(-50%);
-  background-color: rgba(255, 255, 255, 0.95);
-  box-shadow: 0 0 80px 30px rgba(255, 255, 255, 0.4);
+  /* 가운데는 밝고 양옆으로 갈수록 부드럽게 */
+  background: linear-gradient(to right,
+    rgba(255, 255, 255, 0.55),
+    rgba(255, 255, 255, 0.95) 30%,
+    rgba(255, 255, 255, 1) 50%,
+    rgba(255, 255, 255, 0.95) 70%,
+    rgba(255, 255, 255, 0.55));
   filter: blur(6px);
   animation: breathe 6s ease-in-out infinite;
+}
+
+/* 빛기둥 주변으로 번지는 빛 (위아래 끝은 흐리게 사라져요) */
+.scene__slit::before {
+  content: "";
+  position: absolute;
+  top: -12%;
+  left: 50%;
+  width: 260%;
+  height: 124%;
+  transform: translateX(-50%);
+  background: radial-gradient(ellipse at center,
+    rgba(255, 255, 255, 0.45),
+    rgba(255, 255, 255, 0.15) 45%,
+    rgba(255, 255, 255, 0) 70%);
+  filter: blur(30px);
+}
+
+/* 가운데 하얗게 타는 심지 */
+.scene__slit::after {
+  content: "";
+  position: absolute;
+  top: 6%;
+  left: 50%;
+  width: 35%;
+  height: 88%;
+  transform: translateX(-50%);
+  background: linear-gradient(to bottom,
+    rgba(255, 255, 255, 0),
+    rgba(255, 255, 255, 1) 20%,
+    rgba(255, 255, 255, 1) 80%,
+    rgba(255, 255, 255, 0));
+  filter: blur(14px);
+}
+
+.scene__flare {
+  position: absolute;
+  top: 58vh;
+  left: 50%;
+  width: 40vw;
+  height: 3px;
+  transform: translateX(-50%);
+  background: linear-gradient(to right, rgba(255, 255, 255, 0), rgba(255, 255, 255, 1), rgba(255, 255, 255, 0));
+  box-shadow: 0 0 16px 2px rgba(255, 255, 255, 0.5);
+  filter: blur(1.5px);
+  animation: breathe 6s ease-in-out infinite;
+}
+
+.scene__flare::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+  background-color: #ffffff;
+  box-shadow:
+    0 0 24px 10px rgba(255, 255, 255, 0.9),
+    0 0 80px 30px rgba(255, 255, 255, 0.5),
+    0 0 160px 60px rgba(255, 255, 255, 0.25);
+  animation: twinkle 4s ease-in-out infinite;
+}
+
+/* 가운데 빛점이 반짝반짝 */
+@keyframes twinkle {
+  0%, 100% {
+    transform: translate(-50%, -50%) scale(1);
+    opacity: 0.9;
+  }
+  15% {
+    transform: translate(-50%, -50%) scale(1.25);
+    opacity: 1;
+  }
+  30% {
+    transform: translate(-50%, -50%) scale(0.95);
+    opacity: 0.8;
+  }
+  55% {
+    transform: translate(-50%, -50%) scale(1.15);
+    opacity: 1;
+  }
 }
 
 @keyframes breathe {
@@ -131,6 +235,27 @@ body {
   }
 }
 
+/* 뒤의 큰 빛이 천천히 커졌다 작아지는 효과 */
+@keyframes glow {
+  0%, 100% {
+    transform: translate(-50%, -50%) scale(1);
+  }
+  50% {
+    transform: translate(-50%, -50%) scale(1.08);
+  }
+}
+
+/* 가장자리 어둡게 */
+.vignette {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  z-index: -2;
+  background: radial-gradient(ellipse at 50% 55%, rgba(0, 0, 0, 0) 35%, rgba(0, 0, 0, 0.9) 100%);
+}
+
 /* 필름 그레인 */
 .grain {
   position: fixed;
@@ -140,139 +265,215 @@ body {
   height: 100vh;
   z-index: -1;
   pointer-events: none;
-  opacity: 0.18;
+  opacity: 0.2;
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='200' height='200' filter='url(%23n)'/%3E%3C/svg%3E");
 }
 
+/* ---------- top ---------- */
 
-/* ---------- header ---------- */
-
-.header {
+.top {
+  position: absolute;
+  top: 4.6vh;
+  left: 3.3vw;
+  right: 3.3vw;
   display: flex;
   justify-content: space-between;
-  padding-bottom: 16px;
-  border-bottom: 1px solid var(--line);
+  align-items: flex-start;
 }
 
-.header__count {
-  letter-spacing: 0.2em;
+.top__center {
+  text-align: center;
 }
 
-.header__status {
+.top__count {
+  font-size: 1.25vw;
+  letter-spacing: 0.1em;
+}
+
+/* 24시간 카운트다운 */
+.top__clock {
+  margin-top: 1.2vh;
+  font-weight: 100;
+  font-size: 2.2vw;
+  letter-spacing: 0.02em;
+  font-variant-numeric: tabular-nums;
+}
+
+.top__clock-label {
+  margin-top: 0.4vh;
   color: var(--dim);
+  font-size: 0.55vw;
 }
 
+/* 화면 맨 위 막대: 하루가 지날수록 양쪽에서 줄어들어요 */
+.day-bar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 2px;
+  background-color: rgba(242, 242, 240, 0.12);
+}
 
-/* ---------- main layout ---------- */
-
-.main {
-  flex: 1;
-  display: grid;
-  grid-template-columns: 1fr 340px;
-  gap: 48px;
-  align-items: center;
-  padding: 48px 0;
+.day-bar__fill {
+  width: 100%;
+  height: 100%;
+  margin: 0 auto;
+  background-color: var(--white);
+  box-shadow: 0 0 12px rgba(255, 255, 255, 0.8);
+  transition: width 1s linear;
 }
 
 
 /* ---------- question ---------- */
 
 .question {
-  max-width: 420px;
+  position: absolute;
+  top: 32.5vh;
+  left: 5vw;
+  width: 24vw;
+}
+
+.question__label {
+  color: var(--dim);
+  margin-bottom: 3.4vh;
+  font-size: 0.6vw;
 }
 
 .question__text {
-  font-family: "neue-haas-grotesk-display", sans-serif;
-  font-weight: 400;
-  font-size: 48px;
-  line-height: 1.05;
-  margin-bottom: 40px;
-  text-shadow: 0 0 24px rgba(0, 0, 0, 0.8);
-}
-
-.answer-form {
-  display: flex;
-  gap: 16px;
-  border-bottom: 1px solid rgba(242, 242, 240, 0.5);
-  padding-bottom: 8px;
-  margin-bottom: 8px;
+  font-weight: 200;
+  font-size: 2.85vw;
+  line-height: 1.12;
+  letter-spacing: -0.03em;
+  margin-bottom: 3.5vh;
+  text-shadow: 0 0 30px rgba(0, 0, 0, 0.5);
 }
 
 .answer-form__input {
-  flex: 1;
+  display: block;
+  width: 100%;
+  padding-bottom: 0.8vh;
   background: none;
   border: none;
+  border-bottom: 1px solid rgba(242, 242, 240, 0.5);
   color: var(--white);
-  font-family: inherit;
-  font-size: 18px;
+  font-family: "neue-haas-grotesk-display", sans-serif;
+  font-weight: 300;
+  font-size: 1.15vw;
   outline: none;
+  caret-color: var(--white);
 }
 
 .answer-form__input::placeholder {
-  color: rgba(242, 242, 240, 0.35);
+  color: rgba(242, 242, 240, 0.4);
 }
 
 .answer-form__button {
-  background-color: var(--white);
-  color: var(--bg);
+  margin-top: 1.4vh;
+  background: none;
   border: none;
-  padding: 8px 16px;
-  font-family: inherit;
-  font-size: 12px;
+  color: var(--white);
+  font-size: 0.6vw;
   cursor: pointer;
-  transition: background-color 0.3s;
 }
 
 .answer-form__button:hover {
-  background-color: #ffffff;
+  opacity: 0.6;
 }
 
 
 /* ---------- live responses ---------- */
 
+.responses {
+  position: absolute;
+  top: 33.6vh;
+  right: 3.3vw;
+  width: 22vw;
+}
+
+.responses__head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0 0.4vw 1vh;
+  border-bottom: 1px solid rgba(242, 242, 240, 0.6);
+  margin-bottom: 0.6vh;
+  font-size: 0.55vw;
+}
+
+.responses__title {
+  display: flex;
+  align-items: center;
+  gap: 0.4vw;
+  color: var(--dim);
+}
+
+.responses__dot {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background-color: var(--faint);
+}
+
+/* 연결되면 점이 흰색으로 */
+.responses__dot.is-live {
+  background-color: var(--white);
+}
+
 .responses__list {
   list-style: none;
   display: flex;
   flex-direction: column;
-  gap: 8px;
-  max-height: 60vh;
-  overflow-y: auto;
+  gap: 0.9vh;
 }
 
-/* 반투명 사각 카드 */
+/* 반투명 카드 */
 .response {
-  padding: 12px 16px;
-  background-color: rgba(255, 255, 255, 0.05);
-  border: 1px solid rgba(255, 255, 255, 0.18);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
+  padding: 1.1vh 1vw 1.2vh;
+  border-radius: 12px;
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.16), rgba(255, 255, 255, 0.05));
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.3);
   animation: fade-in 0.6s ease;
 }
 
 .response:first-child {
-  background-color: rgba(255, 255, 255, 0.1);
-  border-color: rgba(255, 255, 255, 0.5);
+  border-color: rgba(255, 255, 255, 0.55);
 }
 
 /* 오래된 답변일수록 흐리게 */
-.response:nth-child(n + 4) {
-  opacity: 0.7;
-}
-
-.response:nth-child(n + 7) {
-  opacity: 0.45;
-}
+.response:nth-child(2) { opacity: 0.85; }
+.response:nth-child(3) { opacity: 0.7; }
+.response:nth-child(4) { opacity: 0.55; }
+.response:nth-child(5) { opacity: 0.4; }
 
 .response__meta {
   display: flex;
   justify-content: space-between;
-  font-size: 11px;
+  font-size: 0.45vw;
   color: var(--dim);
-  margin-bottom: 4px;
+  margin-bottom: 0.4vh;
 }
 
 .response__text {
-  font-size: 15px;
+  font-weight: 300;
+  font-size: 0.85vw;
+  letter-spacing: -0.01em;
+}
+
+.responses__more {
+  display: inline-block;
+  margin-top: 2.2vh;
+  margin-left: 0.4vw;
+  color: var(--white);
+  text-decoration: none;
+  font-size: 0.5vw;
+}
+
+.responses__more:hover {
+  opacity: 0.6;
 }
 
 @keyframes fade-in {
@@ -281,36 +482,134 @@ body {
     transform: translateY(-8px);
   }
   to {
-    opacity: 1;
     transform: translateY(0);
   }
 }
 
 
-/* ---------- footer ---------- */
+/* ---------- bottom ---------- */
+
+.status {
+  position: absolute;
+  bottom: 13vh;
+  left: 5vw;
+}
+
+.status__title {
+  font-family: "neue-haas-grotesk-display", sans-serif;
+  font-weight: 400;
+  font-size: 0.85vw;
+  letter-spacing: 0;
+  margin-bottom: 0.6vh;
+}
+
+.status__sub {
+  color: var(--faint);
+  font-size: 0.55vw;
+}
+
+.timer {
+  position: absolute;
+  bottom: 9vh;
+  left: 50%;
+  transform: translateX(-50%);
+  font-weight: 100;
+  font-size: 6.7vw;
+  letter-spacing: -0.04em;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+/* 큰 시간 옆의 작은 /30:00 */
+.timer__total {
+  margin-left: 1.4vw;
+  font-size: 1.4vw;
+  letter-spacing: 0;
+}
+
+.countdown {
+  position: absolute;
+  bottom: 13vh;
+  right: 5vw;
+  text-align: right;
+}
+
+.countdown__time {
+  font-size: 0.85vw;
+  margin-bottom: 0.6vh;
+}
+
+.countdown__sub {
+  color: var(--dim);
+  font-size: 0.55vw;
+}
 
 .footer {
+  position: absolute;
+  bottom: 5.5vh;
+  left: 5vw;
+  right: 5vw;
   display: flex;
-  gap: 32px;
-  padding-top: 16px;
-  border-top: 1px solid var(--line);
-  font-size: 11px;
-  color: rgba(242, 242, 240, 0.4);
+  gap: 2.5vw;
+  color: var(--faint);
+}
+
+/* 날짜만 오른쪽 끝으로 */
+.footer p:last-child {
+  margin-left: auto;
+}
+
+.footer .mono {
+  font-size: 0.5vw;
 }
 
 
-/* ---------- responsive ---------- */
+/* ---------- small screens ---------- */
 
 @media (max-width: 800px) {
   body {
-    padding: 24px;
+    overflow: auto;
+    height: auto;
   }
 
-  .main {
-    grid-template-columns: 1fr;
+  .mono,
+  .question__label,
+  .responses__head,
+  .response__meta,
+  .countdown__sub,
+  .status__sub,
+  .footer .mono {
+    font-size: 10px;
+  }
+
+  .question,
+  .responses,
+  .status,
+  .countdown,
+  .timer {
+    position: static;
+    width: auto;
+    transform: none;
+    margin: 32px 24px;
+  }
+
+  .question {
+    margin-top: 120px;
   }
 
   .question__text {
     font-size: 36px;
+  }
+
+  .answer-form__input {
+    font-size: 18px;
+  }
+
+  .response__text {
+    font-size: 15px;
+  }
+
+  .timer {
+    font-size: 72px;
   }
 }

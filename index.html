@@ -17,39 +17,66 @@
     <div class="scene__panel scene__panel--left"></div>
     <div class="scene__panel scene__panel--right"></div>
     <div class="scene__slit"></div>
+    <div class="scene__flare"></div>
   </div>
+  <div class="vignette" aria-hidden="true"></div>
   <div class="grain" aria-hidden="true"></div>
 
-  <header class="header">
-    <p class="header__title">Dear Earth,</p>
-    <p class="header__count"><span id="question-number">001</span> / 048</p>
-    <p class="header__status" id="status">Connecting...</p>
+  <!-- 상단 -->
+  <!-- 24시간 동안 줄어드는 막대 -->
+  <div class="day-bar" aria-hidden="true">
+    <div class="day-bar__fill" id="day-bar"></div>
+  </div>
+
+  <header class="top">
+    <p class="mono" translate="no">Dear Earth,</p>
+    <div class="top__center">
+      <p class="mono top__count" translate="no"><span id="question-number">003</span> / 048</p>
+      <p class="top__clock" id="day-clock" translate="no">24:00:00</p>
+      <p class="mono top__clock-label">Until final transmission</p>
+    </div>
+    <p class="mono" translate="no"><span id="stage">01</span> / 06</p>
   </header>
 
-  <main class="main">
+  <!-- 왼쪽: 질문 + 입력 -->
+  <section class="question">
+    <p class="mono question__label">Question <span id="question-label">003</span></p>
+    <h1 class="question__text" id="question-text">What have we taken for granted?</h1>
 
-    <section class="question">
-      <p class="label">Question <span id="question-label">001</span></p>
-      <h1 class="question__text" id="question-text">What have we taken for granted?</h1>
+    <form class="answer-form" id="answer-form">
+      <input class="answer-form__input" id="answer-input" type="text" maxlength="280" placeholder="Write your answer to Earth" autocomplete="off">
+      <button class="mono answer-form__button" type="submit">Transmit →</button>
+    </form>
+  </section>
 
-      <form class="answer-form" id="answer-form">
-        <input class="answer-form__input" id="answer-input" type="text" maxlength="280" placeholder="Write your answer to Earth" autocomplete="off">
-        <button class="answer-form__button" type="submit">Transmit</button>
-      </form>
-      <p class="label" id="char-count">0 / 280</p>
-    </section>
+  <!-- 오른쪽: 실시간 답변 -->
+  <section class="responses">
+    <div class="responses__head">
+      <p class="responses__title"><span class="responses__dot" id="status-dot"></span>Live responses</p>
+      <p class="responses__count" id="response-count">0</p>
+    </div>
+    <ul class="responses__list" id="response-list"></ul>
+    <a class="mono responses__more" href="#">View all records</a>
+  </section>
 
-    <section class="responses">
-      <p class="label">Live responses <span id="response-count">0</span></p>
-      <ul class="responses__list" id="response-list"></ul>
-    </section>
+  <!-- 하단 -->
+  <div class="status">
+    <p class="status__title" id="archive-status">Archive open</p>
+    <p class="mono status__sub"><span id="sealed">00</span>% sealed</p>
+  </div>
 
-  </main>
+  <p class="timer" translate="no"><span id="timer">17.52</span><span class="timer__total">/30:00</span></p>
+
+  <div class="countdown">
+    <p class="mono countdown__time" id="countdown" translate="no">T-17:52</p>
+    <p class="mono countdown__sub">Until question closes</p>
+  </div>
 
   <footer class="footer">
-    <p>48 questions</p>
-    <p>24 hours</p>
-    <p>One record of humanity</p>
+    <p class="mono">48 questions</p>
+    <p class="mono">24 hours</p>
+    <p class="mono">One record of humanity</p>
+    <p class="mono" id="today" translate="no">2025.12.7 EST</p>
   </footer>
 
   <script src="script.js"></script>
