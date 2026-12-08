@@ -30,7 +30,8 @@ function saveAnswers() {
 const types = {
   ".html": "text/html",
   ".css": "text/css",
-  ".js": "text/javascript"
+  ".js": "text/javascript",
+  ".svg": "image/svg+xml"
 };
 
 const server = http.createServer(function (request, response) {
@@ -39,7 +40,7 @@ const server = http.createServer(function (request, response) {
     fileName = "/index.html";
   }
 
-  const allowed = ["/index.html", "/style.css", "/script.js"];
+  const allowed = ["/index.html", "/style.css", "/script.js", "/logo.svg"];
   if (!allowed.includes(fileName)) {
     response.writeHead(404);
     response.end("Not found");

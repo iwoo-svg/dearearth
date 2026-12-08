@@ -15,14 +15,15 @@ const questions = [
 // ---------- 2. HTML 요소 가져오기 ----------
 
 const questionText = document.querySelector("#question-text");
-const questionLabel = document.querySelector("#question-label");
 const questionNumberText = document.querySelector("#question-number");
-const stageText = document.querySelector("#stage");
 const sealedText = document.querySelector("#sealed");
 const archiveStatus = document.querySelector("#archive-status");
 const timerText = document.querySelector("#timer");
 const countdownText = document.querySelector("#countdown");
 const dayClock = document.querySelector("#day-clock");
+const atmosphereText = document.querySelector("#atmosphere");
+const temperatureText = document.querySelector("#temperature");
+const seaText = document.querySelector("#sea");
 const dayBar = document.querySelector("#day-bar");
 const todayText = document.querySelector("#today");
 const statusDot = document.querySelector("#status-dot");
@@ -40,10 +41,9 @@ const minutesToday = now.getHours() * 60 + now.getMinutes();
 
 // 몇 번째 질문인지 (0 ~ 47)
 const questionIndex = Math.floor(minutesToday / 30);
-const questionNumber = String(questionIndex + 1).padStart(3, "0");
+const questionNumber = questionIndex + 1;
 
 questionText.textContent = questions[questionIndex % questions.length];
-questionLabel.textContent = questionNumber;
 questionNumberText.textContent = questionNumber;
 
 // 하루가 얼마나 지났는지 (0 ~ 1)
@@ -51,7 +51,6 @@ const progress = minutesToday / 1440;
 
 // 1단계 ~ 6단계 (4시간마다 한 단계)
 const stage = Math.floor(progress * 6) + 1;
-stageText.textContent = String(stage).padStart(2, "0");
 
 // 봉인된 정도 %
 sealedText.textContent = String(Math.floor(progress * 100)).padStart(2, "0");
@@ -65,6 +64,28 @@ document.documentElement.style.setProperty("--open", 1 - progress);
 
 // 오늘 날짜
 todayText.textContent = now.getFullYear() + "." + (now.getMonth() + 1) + "." + now.getDate() + " EST";
+
+
+// ---------- 3-1. 떠다니는 먼지 ----------
+// 작은 점 60개를 만들어 화면에 흩뿌려요. 위치, 크기, 속도는 랜덤이에요.
+
+const dust = document.querySelector("#dust");
+
+for (let i = 0; i < 60; i++) {
+  const speck = document.createElement("span");
+  speck.classList.add("speck");
+
+  const size = Math.random() * 1.5 + 0.6;
+  speck.style.width = size + "px";
+  speck.style.height = size + "px";
+  speck.style.left = Math.random() * 100 + "vw";
+  speck.style.top = Math.random() * 100 + "vh";
+  speck.style.animationDuration = Math.random() * 20 + 15 + "s";
+  speck.style.animationDelay = Math.random() * -30 + "s";
+  speck.style.backgroundColor = "rgba(255, 255, 255, " + (Math.random() * 0.6 + 0.3) + ")";
+
+  dust.appendChild(speck);
+}
 
 
 // ---------- 4. 질문 마감까지 남은 시간 (1초마다 업데이트) ----------
@@ -89,6 +110,16 @@ function updateTimer() {
   const s = String(dayLeft % 60).padStart(2, "0");
 
   dayClock.textContent = h + ":" + m + ":" + s;
+
+  // 지구 상태: 하루가 지날수록 나빠져요 (0 = 자정, 1 = 하루 끝)
+  const dayProgress = secondsToday / 86400;
+  const atmosphere = 92 - 84 * dayProgress;   // 92% → 8%
+  const temperature = 1.2 + 8.6 * dayProgress; // +1.2°C → +9.8°C
+  const sea = 0.4 + 5.6 * dayProgress;         // +0.40m → +6.00m
+
+  atmosphereText.textContent = atmosphere.toFixed(1) + "%";
+  temperatureText.textContent = "+" + temperature.toFixed(2) + "°C";
+  seaText.textContent = "+" + sea.toFixed(2) + "m";
   dayBar.style.width = (dayLeft / 86400) * 100 + "%";
 }
 
@@ -99,6 +130,7 @@ setInterval(updateTimer, 1000);
 // ---------- 5. 익명 게스트 번호 ----------
 
 const guestNumber = String(Math.floor(Math.random() * 10000)).padStart(4, "0");
+document.querySelector("#guest").textContent = guestNumber;
 
 
 // ---------- 6. 서버와 WebSocket 연결 ----------
