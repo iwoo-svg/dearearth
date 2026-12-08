@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dear Earth,</title>
+  <link rel="stylesheet" href="https://use.typekit.net/kzd5rrw.css">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- 배경: 빛이 새어 나오는 문 -->
+  <div class="scene" aria-hidden="true">
+    <div class="scene__bloom"></div>
+    <div class="scene__wedge scene__wedge--top"></div>
+    <div class="scene__wedge scene__wedge--bottom"></div>
+    <div class="scene__panel scene__panel--left"></div>
+    <div class="scene__panel scene__panel--right"></div>
+    <div class="scene__slit"></div>
+  </div>
+  <div class="grain" aria-hidden="true"></div>
+
+  <header class="header">
+    <p class="header__title">Dear Earth,</p>
+    <p class="header__count"><span id="question-number">001</span> / 048</p>
+    <p class="header__status" id="status">Connecting...</p>
+  </header>
+
+  <main class="main">
+
+    <section class="question">
+      <p class="label">Question <span id="question-label">001</span></p>
+      <h1 class="question__text" id="question-text">What have we taken for granted?</h1>
+
+      <form class="answer-form" id="answer-form">
+        <input class="answer-form__input" id="answer-input" type="text" maxlength="280" placeholder="Write your answer to Earth" autocomplete="off">
+        <button class="answer-form__button" type="submit">Transmit</button>
+      </form>
+      <p class="label" id="char-count">0 / 280</p>
+    </section>
+
+    <section class="responses">
+      <p class="label">Live responses <span id="response-count">0</span></p>
+      <ul class="responses__list" id="response-list"></ul>
+    </section>
+
+  </main>
+
+  <footer class="footer">
+    <p>48 questions</p>
+    <p>24 hours</p>
+    <p>One record of humanity</p>
+  </footer>
+
+  <script src="script.js"></script>
+</body>
+</html>

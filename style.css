@@ -1,0 +1,316 @@
+/* ---------- base ---------- */
+
+:root {
+  --white: #f2f2f0;
+  --dim: rgba(242, 242, 240, 0.5);
+  --line: rgba(242, 242, 240, 0.15);
+  --bg: #050505;
+
+  /* 문이 열린 정도: 1 = 활짝 열림, 0 = 닫힘 (script.js가 바꿔줌) */
+  --open: 1;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  min-height: 100vh;
+  padding: 40px 48px;
+  background-color: var(--bg);
+  color: var(--white);
+  font-family: "neue-haas-grotesk-text", sans-serif;
+  font-weight: 400;
+  font-size: 14px;
+  line-height: 1.4;
+  display: flex;
+  flex-direction: column;
+  overflow-x: hidden;
+}
+
+.label {
+  font-size: 11px;
+  color: var(--dim);
+  margin-bottom: 8px;
+}
+
+
+/* ---------- background scene (door of light) ---------- */
+
+.scene {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  z-index: -2;
+  pointer-events: none;
+  filter: blur(10px);
+}
+
+/* 문 뒤에서 퍼지는 큰 빛 */
+.scene__bloom {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: calc(40vw + 50vw * var(--open));
+  height: 110vh;
+  transform: translate(-50%, -50%);
+  background: radial-gradient(ellipse, rgba(255, 255, 255, 0.28), rgba(255, 255, 255, 0) 65%);
+  filter: blur(60px);
+  opacity: calc(0.3 + 0.7 * var(--open));
+}
+
+/* 천장, 바닥으로 퍼지는 빛줄기 */
+.scene__wedge {
+  position: absolute;
+  left: 50%;
+  width: calc(20vw + 70vw * var(--open));
+  transform: translateX(-50%);
+  filter: blur(40px);
+  opacity: calc(0.15 + 0.6 * var(--open));
+}
+
+.scene__wedge--top {
+  top: 0;
+  height: 22vh;
+  background: linear-gradient(to top, rgba(255, 255, 255, 0.8), rgba(255, 255, 255, 0));
+  clip-path: polygon(0 0, 100% 0, 55% 100%, 45% 100%);
+}
+
+.scene__wedge--bottom {
+  bottom: 0;
+  height: 30vh;
+  background: linear-gradient(to bottom, rgba(255, 255, 255, 0.9), rgba(255, 255, 255, 0));
+  clip-path: polygon(45% 0, 55% 0, 100% 100%, 0 100%);
+}
+
+/* 문짝 두 개: 바깥쪽이 더 크게 보이는 사다리꼴 */
+.scene__panel {
+  position: absolute;
+  top: 12vh;
+  height: 76vh;
+  width: calc(4vw + 20vw * var(--open));
+  filter: blur(3px);
+}
+
+.scene__panel--left {
+  right: calc(50% + 6vw * var(--open));
+  background: linear-gradient(to left, #3a3a3a, #060606);
+  clip-path: polygon(0 0, 100% 16%, 100% 84%, 0 100%);
+}
+
+.scene__panel--right {
+  left: calc(50% + 6vw * var(--open));
+  background: linear-gradient(to right, #3a3a3a, #060606);
+  clip-path: polygon(0 16%, 100% 0, 100% 100%, 0 84%);
+}
+
+/* 가운데 빛기둥 */
+.scene__slit {
+  position: absolute;
+  top: calc(12vh + 76vh * 0.16);
+  left: 50%;
+  width: calc(2px + 12vw * var(--open));
+  height: calc(76vh * 0.68);
+  transform: translateX(-50%);
+  background-color: rgba(255, 255, 255, 0.95);
+  box-shadow: 0 0 80px 30px rgba(255, 255, 255, 0.4);
+  filter: blur(6px);
+  animation: breathe 6s ease-in-out infinite;
+}
+
+@keyframes breathe {
+  0%, 100% {
+    opacity: 0.85;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+/* 필름 그레인 */
+.grain {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  z-index: -1;
+  pointer-events: none;
+  opacity: 0.18;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='200' height='200' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+
+/* ---------- header ---------- */
+
+.header {
+  display: flex;
+  justify-content: space-between;
+  padding-bottom: 16px;
+  border-bottom: 1px solid var(--line);
+}
+
+.header__count {
+  letter-spacing: 0.2em;
+}
+
+.header__status {
+  color: var(--dim);
+}
+
+
+/* ---------- main layout ---------- */
+
+.main {
+  flex: 1;
+  display: grid;
+  grid-template-columns: 1fr 340px;
+  gap: 48px;
+  align-items: center;
+  padding: 48px 0;
+}
+
+
+/* ---------- question ---------- */
+
+.question {
+  max-width: 420px;
+}
+
+.question__text {
+  font-family: "neue-haas-grotesk-display", sans-serif;
+  font-weight: 400;
+  font-size: 48px;
+  line-height: 1.05;
+  margin-bottom: 40px;
+  text-shadow: 0 0 24px rgba(0, 0, 0, 0.8);
+}
+
+.answer-form {
+  display: flex;
+  gap: 16px;
+  border-bottom: 1px solid rgba(242, 242, 240, 0.5);
+  padding-bottom: 8px;
+  margin-bottom: 8px;
+}
+
+.answer-form__input {
+  flex: 1;
+  background: none;
+  border: none;
+  color: var(--white);
+  font-family: inherit;
+  font-size: 18px;
+  outline: none;
+}
+
+.answer-form__input::placeholder {
+  color: rgba(242, 242, 240, 0.35);
+}
+
+.answer-form__button {
+  background-color: var(--white);
+  color: var(--bg);
+  border: none;
+  padding: 8px 16px;
+  font-family: inherit;
+  font-size: 12px;
+  cursor: pointer;
+  transition: background-color 0.3s;
+}
+
+.answer-form__button:hover {
+  background-color: #ffffff;
+}
+
+
+/* ---------- live responses ---------- */
+
+.responses__list {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-height: 60vh;
+  overflow-y: auto;
+}
+
+/* 반투명 사각 카드 */
+.response {
+  padding: 12px 16px;
+  background-color: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  animation: fade-in 0.6s ease;
+}
+
+.response:first-child {
+  background-color: rgba(255, 255, 255, 0.1);
+  border-color: rgba(255, 255, 255, 0.5);
+}
+
+/* 오래된 답변일수록 흐리게 */
+.response:nth-child(n + 4) {
+  opacity: 0.7;
+}
+
+.response:nth-child(n + 7) {
+  opacity: 0.45;
+}
+
+.response__meta {
+  display: flex;
+  justify-content: space-between;
+  font-size: 11px;
+  color: var(--dim);
+  margin-bottom: 4px;
+}
+
+.response__text {
+  font-size: 15px;
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+    transform: translateY(-8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+
+/* ---------- footer ---------- */
+
+.footer {
+  display: flex;
+  gap: 32px;
+  padding-top: 16px;
+  border-top: 1px solid var(--line);
+  font-size: 11px;
+  color: rgba(242, 242, 240, 0.4);
+}
+
+
+/* ---------- responsive ---------- */
+
+@media (max-width: 800px) {
+  body {
+    padding: 24px;
+  }
+
+  .main {
+    grid-template-columns: 1fr;
+  }
+
+  .question__text {
+    font-size: 36px;
+  }
+}
